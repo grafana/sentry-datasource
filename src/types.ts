@@ -84,6 +84,7 @@ export type QueryType =
   | 'metrics'
   | 'spans'
   | 'spansStats'
+  | 'uptime'
   | 'releases'
   | 'deploys';
 export type SentryQueryBase<T extends QueryType> = { queryType: T } & DataQuery;
@@ -114,6 +115,15 @@ export type SentrySpansQuery = {
   eventsSortDirection?: SentrySortDirection;
   eventsLimit?: number;
 } & SentryQueryBase<'spans'>;
+export type SentryUptimeQuery = {
+  projectIds: string[];
+  environments: string[];
+  eventsQuery: string;
+  eventsFields?: string[];
+  eventsSort?: string;
+  eventsSortDirection?: SentrySortDirection;
+  eventsLimit?: number;
+} & SentryQueryBase<'uptime'>;
 export type SentryEventsStatsQuery = {
   projectIds: string[];
   environments: string[];
@@ -189,6 +199,7 @@ export type SentryQuery =
   | SentryIssuesQuery
   | SentryEventsQuery
   | SentrySpansQuery
+  | SentryUptimeQuery
   | SentryEventsStatsQuery
   | SentrySpansStatsQuery
   | SentryMetricsQuery

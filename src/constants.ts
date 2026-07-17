@@ -21,6 +21,7 @@ export const QueryTypeOptions: Array<SelectableValue<QueryType>> = [
   { value: 'statsV2', label: 'Stats' },
   { value: 'spans', label: 'Spans' },
   { value: 'spansStats', label: 'Spans Stats' },
+  { value: 'uptime', label: 'Uptime' },
   { value: 'metrics', label: 'Release Health (Sessions)' },
   { value: 'releases', label: 'Releases' },
   { value: 'deploys', label: 'Deploys' },
