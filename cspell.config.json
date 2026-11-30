@@ -20,6 +20,7 @@
     "buildinfo",
     "DataSource",
     "DataSources",
+    "dsconfig",
     "endregion",
     "framestruct",
     "golangci",

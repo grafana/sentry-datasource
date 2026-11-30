@@ -1,0 +1,188 @@
+{
+  "targetApiVersion": "v0alpha1",
+  "settings": {
+    "spec": {
+      "type": "object",
+      "properties": {
+        "jsonData": {
+          "type": "object",
+          "required": [
+            "orgSlug"
+          ],
+          "properties": {
+            "enableSecureSocksProxy": {
+              "description": "Route Sentry requests through Grafana's secure SOCKS proxy. The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
+              "type": "boolean",
+              "default": false
+            },
+            "keepAlive": {
+              "description": "Interval in whole seconds between TCP keep-alive probes to the proxy. A negative value disables the probes.",
+              "type": "number",
+              "default": 30,
+              "x-dsconfig-depends-on": "jsonData_enableSecureSocksProxy == true"
+            },
+            "orgSlug": {
+              "description": "Organization slug used in Sentry API requests. For https://sentry.io/organizations/acme/, enter acme.",
+              "type": "string",
+              "minLength": 1
+            },
+            "secureSocksProxyUsername": {
+              "description": "Username for a self-managed SOCKS proxy or the selected Grafana Cloud PDC network ID. The SDK defaults to the data source UID when omitted.",
+              "type": "string",
+              "x-dsconfig-depends-on": "jsonData_enableSecureSocksProxy == true"
+            },
+            "timeout": {
+              "description": "Timeout in whole seconds for Sentry HTTP requests. When the secure SOCKS proxy is enabled, this also sets the proxy dial timeout. Zero disables both timeouts.",
+              "type": "number",
+              "default": 30,
+              "minimum": 0
+            },
+            "tlsSkipVerify": {
+              "description": "Disable verification of the Sentry server's TLS certificate.",
+              "type": "boolean",
+              "default": false
+            },
+            "url": {
+              "description": "Base URL of the Sentry instance, without a trailing slash. An empty value uses https://sentry.io.",
+              "type": "string",
+              "default": "https://sentry.io"
+            }
+          }
+        }
+      }
+    },
+    "secureValues": [
+      {
+        "key": "authToken",
+        "description": "Sentry token sent as a bearer token on API requests.",
+        "required": true
+      },
+      {
+        "key": "secureSocksProxyPassword",
+        "description": "Password for a SOCKS proxy that requires authentication."
+      }
+    ]
+  },
+  "settingsExamples": {
+    "examples": {
+      "": {
+        "summary": "Hosted Sentry",
+        "value": {
+          "apiVersion": "grafana-sentry-datasource.datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
+          "metadata": {
+            "name": "sentry"
+          },
+          "secure": {
+            "authToken": {
+              "create": "\u003cAUTH_TOKEN\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "orgSlug": "\u003cORGANIZATION_SLUG\u003e",
+              "url": "https://sentry.io"
+            },
+            "title": "Sentry"
+          }
+        }
+      },
+      "privateNetwork": {
+        "summary": "Self-hosted Sentry over a Grafana Cloud PDC network",
+        "value": {
+          "apiVersion": "grafana-sentry-datasource.datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
+          "metadata": {
+            "name": "sentry-pdc"
+          },
+          "secure": {
+            "authToken": {
+              "create": "\u003cAUTH_TOKEN\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "enableSecureSocksProxy": true,
+              "orgSlug": "\u003cORGANIZATION_SLUG\u003e",
+              "secureSocksProxyUsername": "\u003cPDC_NETWORK_ID\u003e",
+              "url": "https://sentry.example.com"
+            },
+            "title": "Sentry"
+          }
+        }
+      },
+      "proxyCredentials": {
+        "summary": "Self-hosted Sentry over an authenticated SOCKS proxy",
+        "value": {
+          "apiVersion": "grafana-sentry-datasource.datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
+          "metadata": {
+            "name": "sentry-proxy"
+          },
+          "secure": {
+            "authToken": {
+              "create": "\u003cAUTH_TOKEN\u003e"
+            },
+            "secureSocksProxyPassword": {
+              "create": "\u003cPROXY_PASSWORD\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "enableSecureSocksProxy": true,
+              "orgSlug": "\u003cORGANIZATION_SLUG\u003e",
+              "secureSocksProxyUsername": "\u003cPROXY_USERNAME\u003e",
+              "url": "https://sentry.example.com"
+            },
+            "title": "Sentry"
+          }
+        }
+      },
+      "selfHosted": {
+        "summary": "Self-hosted Sentry",
+        "value": {
+          "apiVersion": "grafana-sentry-datasource.datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
+          "metadata": {
+            "name": "sentry-self-hosted"
+          },
+          "secure": {
+            "authToken": {
+              "create": "\u003cAUTH_TOKEN\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "orgSlug": "\u003cORGANIZATION_SLUG\u003e",
+              "url": "https://sentry.example.com"
+            },
+            "title": "Sentry"
+          }
+        }
+      },
+      "skipTLSVerify": {
+        "summary": "Self-hosted Sentry with TLS verification disabled",
+        "value": {
+          "apiVersion": "grafana-sentry-datasource.datasource.grafana.app/v0alpha1",
+          "kind": "DataSource",
+          "metadata": {
+            "name": "sentry-skip-tls"
+          },
+          "secure": {
+            "authToken": {
+              "create": "\u003cAUTH_TOKEN\u003e"
+            }
+          },
+          "spec": {
+            "jsonData": {
+              "orgSlug": "\u003cORGANIZATION_SLUG\u003e",
+              "tlsSkipVerify": true,
+              "url": "https://sentry.example.com"
+            },
+            "title": "Sentry"
+          }
+        }
+      }
+    }
+  }
+}
