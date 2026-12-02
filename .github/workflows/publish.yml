@@ -4,12 +4,10 @@
 # All logic lives in grafana/data-sources-ci-workflows.
 #
 # The release trigger is new with release-please: merging the release PR creates the
-# tag and the GitHub release, and the docs publish hangs off that release event. The
-# dispatch inputs stay as they were, so the manual and emergency on-prem publish
-# paths this repo relies on are preserved.
+# tag and the GitHub release, and the docs publish hangs off that release event.
 
 name: Plugins - Publish plugin
-run-name: Publish ${{ inputs.branch }} to Grafana Cloud by @${{ github.actor }}
+run-name: Publish ${{ inputs.branch }} scoped to ${{ inputs.scope }} by @${{ github.actor }}
 
 on:
   release:
@@ -19,8 +17,8 @@ on:
       branch:
         description: Branch to publish from. Can be used to deploy PRs to dev
         default: main
-      environment:
-        description: Environment will always publish to all waves (dev + ops + prod). Cloud will publish scoped only to Grafana Cloud, On Prem will publish with Universal scope. Please use Cloud unless emergency fix needed for On Prem customer.
+      scope:
+        description: Publishing always targets all waves (dev + ops + prod). Cloud publishes scoped only to Grafana Cloud, On Prem publishes with Universal scope. Please use Cloud unless an emergency fix is needed for an On Prem customer.
         required: true
         type: choice
         default: "cloud (recommended)"
@@ -54,7 +52,7 @@ jobs:
       # The catalog environment is always prod. The dispatch choice selects the
       # publishing scope (Cloud vs On Prem/universal), not the environment.
       environment: prod
-      scopes: ${{ github.event.inputs.environment == 'cloud (recommended)' && 'grafana_cloud' || 'universal' }}
+      scopes: ${{ github.event.inputs.scope == 'cloud (recommended)' && 'grafana_cloud' || 'universal' }}
       # A string comparison rather than fromJSON: on a release event the input is
       # empty, and fromJSON('') fails the whole expression.
       docs-only: ${{ github.event.inputs.docs-only == 'true' }}
