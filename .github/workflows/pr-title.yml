@@ -11,9 +11,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# No concurrency group. A cancelled run leaves a cancelled check on the commit,
+# and Renovate does not automerge a branch with that check.
 
 jobs:
   check-title:
