@@ -71,13 +71,13 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
 
 Give your pull request a [Conventional Commits](https://www.conventionalcommits.org/) title. The `PR Title` check makes sure of this. The repository squash-merges, so the pull request title becomes the commit subject that release-please reads.
 
-| Prefix                                                             | Effect on the next release               |
-| ------------------------------------------------------------------ | ---------------------------------------- |
-| `fix:`                                                             | patch version                            |
-| `feat:`                                                            | minor version                            |
-| `feat!:`, or a `BREAKING CHANGE:` footer                           | major version                            |
-| `chore:`                                                           | no release, hidden from the changelog    |
-| `docs:`, `test:`, `build:`, `ci:`, `refactor:`, `perf:`, `revert:` | no version bump, listed in the changelog |
+| Prefix                                                             | Effect on the next release             |
+| ------------------------------------------------------------------ | -------------------------------------- |
+| `fix:`                                                             | patch version                          |
+| `feat:`                                                            | minor version                          |
+| `feat!:`, or a `BREAKING CHANGE:` footer                           | major version                          |
+| `chore:`                                                           | no release, hidden from the changelog  |
+| `docs:`, `test:`, `build:`, `ci:`, `refactor:`, `perf:`, `revert:` | patch version, listed in the changelog |
 
 ### What happens next
 
