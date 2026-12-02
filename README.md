@@ -89,7 +89,15 @@ Give your pull request a [Conventional Commits](https://www.conventionalcommits.
 
 Do not change the version in `package.json`, and do not write `CHANGELOG.md` entries by hand. release-please owns both files. A manual edit puts `package.json` out of step with `.release-please-manifest.json`, and the next release then gets a wrong version.
 
-To release a specific version, add a `Release-As: X.Y.Z` footer to a commit instead of changing the version.
+A `Release-As` footer in a branch commit does not reliably reach release-please. GitHub builds the squash commit message at merge time, and the person who merges can edit it. To set the release version, add a `BEGIN_COMMIT_OVERRIDE` block to the pull request description. For example, use it to release a routine update on its own. release-please uses the block in place of the commit message, so start the block with the title:
+
+```text
+BEGIN_COMMIT_OVERRIDE
+chore(deps): update dependency foo to v2 (#1234)
+
+Release-As: 2.3.0
+END_COMMIT_OVERRIDE
+```
 
 ## Learn more
 
