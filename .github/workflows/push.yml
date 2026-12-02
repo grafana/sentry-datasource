@@ -8,11 +8,6 @@
 # "CI / <job>". This repo's branch rulesets require "CI / Test and build plugin"
 # and "CI / Test docs", so the deeper names would leave the required checks
 # permanently unreported and block every PR.
-#
-# The dev-catalog publish is also a direct cd-dev.yml call, so the
-# reusable-workflow chain stays within GitHub's 4-level nesting cap. It is gated on
-# the shared workflow's release_created output so a Release Please merge (which
-# cicd publishes to prod) does not also double-publish to the dev catalog.
 
 name: Plugins - CI/CD
 
