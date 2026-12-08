@@ -7,10 +7,10 @@
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
-    "build": "webpack -c ./.config/webpack/webpack.config.ts --env production",
-    "build:client": "webpack -c ./.config/webpack/webpack.config.ts --env production",
+    "build": "webpack -c ./webpack.config.ts --env production",
+    "build:client": "npm run build",
     "build:server": "mage -v build:linux",
-    "dev": "webpack -w -c ./.config/webpack/webpack.config.ts --env development",
+    "dev": "webpack -w -c ./webpack.config.ts --env development",
     "dev_mock": "docker-compose -f docker-compose-mock.yml up",
     "e2e:playwright": "playwright test",
     "e2e:playwright:ui": "playwright test --ui",
