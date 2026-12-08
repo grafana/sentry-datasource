@@ -47,7 +47,7 @@
     "@grafana/sign-plugin": "^3.2.2",
     "@grafana/tsconfig": "2.1.0",
     "@playwright/test": "1.58.1",
-    "@stylistic/eslint-plugin-ts": "3.1.0",
+    "@stylistic/eslint-plugin-ts": "4.4.1",
     "@swc/core": "1.15.11",
     "@swc/helpers": "0.5.18",
     "@swc/jest": "0.2.36",
