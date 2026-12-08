@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add a data source configuration schema for provisioning Sentry connections.
+- Add data source configuration schema (dsconfig)
 
 ## 2.2.12
 

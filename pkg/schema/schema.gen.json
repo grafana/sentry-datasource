@@ -11,7 +11,7 @@
           ],
           "properties": {
             "enableSecureSocksProxy": {
-              "description": "Route Sentry requests through Grafana's secure SOCKS proxy. The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
+              "description": "Route Sentry requests through Grafana's secure SOCKS proxy, including Grafana Cloud Private Data Source Connect (PDC). The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
               "type": "boolean",
               "default": false
             },
@@ -59,7 +59,7 @@
       },
       {
         "key": "secureSocksProxyPassword",
-        "description": "Password for a SOCKS proxy that requires authentication."
+        "description": "Password for a self-managed SOCKS proxy that requires authentication."
       }
     ]
   },

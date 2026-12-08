@@ -43,7 +43,7 @@
       "id": "jsonData_enableSecureSocksProxy",
       "key": "enableSecureSocksProxy",
       "label": "Enable Secure Socks Proxy",
-      "description": "Route Sentry requests through Grafana's secure SOCKS proxy. The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
+      "description": "Route Sentry requests through Grafana's secure SOCKS proxy, including Grafana Cloud Private Data Source Connect (PDC). The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
       "valueType": "boolean",
       "target": "jsonData",
       "defaultValue": false,
@@ -74,7 +74,7 @@
       "id": "secureJsonData_secureSocksProxyPassword",
       "key": "secureSocksProxyPassword",
       "label": "Proxy password",
-      "description": "Password for a SOCKS proxy that requires authentication.",
+      "description": "Password for a self-managed SOCKS proxy that requires authentication.",
       "valueType": "string",
       "target": "secureJsonData",
       "dependsOn": "jsonData_enableSecureSocksProxy == true",
@@ -122,11 +122,7 @@
   "instructions": [
     {
       "msg": "For all connections, put the organization slug in jsonData.orgSlug and the internal integration token in secureJsonData.authToken. Store a custom Sentry base URL in jsonData.url. Omit the URL to use https://sentry.io. Keep TLS verification enabled unless explicitly asked to skip it.",
-      "tags": ["llm"]
-    },
-    {
-      "msg": "For Grafana Cloud Private Data Source Connect (PDC), set jsonData.enableSecureSocksProxy to true and jsonData.secureSocksProxyUsername to the selected private network ID. For a self-managed SOCKS proxy, put any proxy password in secureJsonData.secureSocksProxyPassword.",
-      "tags": ["llm"]
+      "tags": ["llm", "auth"]
     }
   ]
 }
