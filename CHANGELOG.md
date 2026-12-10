@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Events and Events Stats queries ask Sentry for the `errors` dataset, so they keep working after Sentry removes the `discover` default
 - Add data source configuration schema (dsconfig)
 
 ## 2.2.12
