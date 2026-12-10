@@ -266,6 +266,31 @@ func TestSentryDatasource_Events(t *testing.T) {
 		require.Contains(t, frame.Meta.ExecutedQueryString, "release")
 	})
 
+	t.Run("events query grouped by issue returns only the requested columns", func(t *testing.T) {
+		body := `{
+			"data": [
+				{ "issue.id": 7613980144, "issue": "PROJECT-C2", "count()": 2 },
+				{ "issue.id": 7876969652, "issue": "PROJECT-81", "count()": 12 }
+			],
+			"meta": { "fields": { "issue.id": "integer", "count()": "integer" } }
+		}`
+		ds := plugin.NewDatasourceInstance(util.NewFakeClient(util.FakeDoer{Body: body}))
+		query := `{ "queryType" : "events", "eventsFields" : ["issue", "count()"] }`
+		res, _ := ds.QueryData(context.TODO(), &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(query)}}})
+
+		require.Nil(t, res.Responses["A"].Error)
+		labels := framer.GetFrameLabels(res.Responses["A"].Frames[0])
+		assert.ElementsMatch(t, []string{"issue", "count()"}, labels)
+
+		ds = plugin.NewDatasourceInstance(util.NewFakeClient(util.FakeDoer{Body: body}))
+		query = `{ "queryType" : "events", "eventsFields" : ["issue", "issue.id", "count()"] }`
+		res, _ = ds.QueryData(context.TODO(), &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(query)}}})
+
+		require.Nil(t, res.Responses["A"].Error)
+		labels = framer.GetFrameLabels(res.Responses["A"].Frames[0])
+		assert.ElementsMatch(t, []string{"issue", "issue.id", "count()"}, labels)
+	})
+
 	t.Run("valid events stats query should produce correct result", func(t *testing.T) {
 		sc := util.NewFakeClient(util.FakeDoer{Body: `{
 			"": {
