@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"slices"
+
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 	"github.com/grafana/grafana-plugin-sdk-go/data/framestruct"
@@ -62,7 +64,7 @@ func HandleEvents(client sentry.SentryClient, query query.SentryQuery, backendQu
 		// errorsource set by Sentry client
 		return errors.GetErrorResponse(response, executedQueryString, err)
 	}
-	frame, err := framestruct.ToDataFrame(framer.GetFrameName("Events", backendQuery.RefID), events)
+	frame, err := framestruct.ToDataFrame(framer.GetFrameName("Events", backendQuery.RefID), withoutUnrequestedIssueID(events, query.EventsFields))
 	if err != nil {
 		return errors.GetErrorResponse(response, executedQueryString, err)
 	}
@@ -228,4 +230,16 @@ func HandleStatsV2(client sentry.SentryClient, query query.SentryQuery, backendQ
 	frame = framer.UpdateFrameMeta(frame, executedQueryString, query, client.BaseURL, client.OrgSlug)
 	response.Frames = append(response.Frames, frame)
 	return response
+}
+
+// Sentry adds issue.id to every row of a query that asks for issue. That second number column
+// stops Grafana alerting from reading the table, so it is kept only when the query asks for it.
+func withoutUnrequestedIssueID(events []map[string]interface{}, fields []string) []map[string]interface{} {
+	if slices.Contains(fields, "issue.id") {
+		return events
+	}
+	for _, event := range events {
+		delete(event, "issue.id")
+	}
+	return events
 }
