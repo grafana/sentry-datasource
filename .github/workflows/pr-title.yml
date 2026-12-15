@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 
-# No concurrency group. A cancelled run leaves a cancelled check on the commit,
+# No concurrency group. A canceled run leaves a canceled check on the commit,
 # and Renovate does not automerge a branch with that check.
 
 jobs:
@@ -26,8 +26,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Allowed types. Keep aligned with https://www.conventionalcommits.org/
-          # and with the changelog-sections in release-please-config.json.
+          # Keep aligned with the changelog-sections in release-please-config.json.
           types: |
             feat
             fix
@@ -39,7 +38,6 @@ jobs:
             ci
             chore
             revert
-          # Require the subject to start with a lowercase letter.
           subjectPattern: ^[a-z].+$
           subjectPatternError: |
             The subject (after the "type:" prefix) must start with a lowercase letter.

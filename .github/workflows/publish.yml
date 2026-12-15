@@ -1,15 +1,8 @@
-# Description:
-# Thin caller for the shared datasource publish workflow. On a published release it
-# publishes docs for the released tag. On manual dispatch it publishes the plugin.
-# All logic lives in grafana/data-sources-ci-workflows.
-#
-# The release trigger is new with release-please: merging the release PR creates the
-# tag and the GitHub release, and the docs publish hangs off that release event.
-
 name: Plugins - Publish plugin
 run-name: Publish ${{ inputs.branch }} scoped to ${{ inputs.scope }} by @${{ github.actor }}
 
 on:
+  # release-please creates the GitHub release, and the docs publish runs on that event.
   release:
     types: [published]
   workflow_dispatch:
@@ -35,9 +28,7 @@ permissions: {}
 jobs:
   publish:
     name: Publish
-    # Intentionally pinned to @main: data-sources-ci-workflows publishes no
-    # versioned tags for datasource-publish.yml yet. Allowed by the zizmor policy
-    # (`grafana/*: any`); review periodically.
+    # data-sources-ci-workflows has no tags, and the zizmor policy allows grafana/* at @main.
     uses: grafana/data-sources-ci-workflows/.github/workflows/datasource-publish.yml@main
     permissions:
       contents: write
@@ -45,16 +36,12 @@ jobs:
       attestations: write
       pull-requests: read
     with:
-      # On a release event every dispatch input is empty. That is harmless: the
-      # shared workflow's docs job reads github.event.release and ignores these,
-      # and only its manual job reads them.
+      # Dispatch inputs are empty on a release event. Only the shared workflow's manual job reads them.
       branch: ${{ github.event.inputs.branch }}
-      # The catalog environment is always prod. The dispatch choice selects the
-      # publishing scope (Cloud vs On Prem/universal), not the environment.
+      # The dispatch choice sets the catalog scope. The environment is always prod.
       environment: prod
       scopes: ${{ github.event.inputs.scope == 'cloud (recommended)' && 'grafana_cloud' || 'universal' }}
-      # A string comparison rather than fromJSON: on a release event the input is
-      # empty, and fromJSON('') fails the whole expression.
+      # fromJSON('') fails on a release event, where the input is empty.
       docs-only: ${{ github.event.inputs.docs-only == 'true' }}
       golangci-lint-version: '2.15.0'
       trufflehog-exclude-detectors: SentryToken
