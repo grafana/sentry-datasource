@@ -1,0 +1,63 @@
+{
+  "spec": {
+    "type": "object",
+    "properties": {
+      "jsonData": {
+        "type": "object",
+        "required": [
+          "orgSlug"
+        ],
+        "properties": {
+          "enableSecureSocksProxy": {
+            "description": "Route Sentry requests through Grafana's secure SOCKS proxy, including Grafana Cloud Private Data Source Connect (PDC). The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
+            "type": "boolean",
+            "default": false
+          },
+          "keepAlive": {
+            "description": "Interval in whole seconds between TCP keep-alive probes to the proxy. A negative value disables the probes.",
+            "type": "number",
+            "default": 30,
+            "x-dsconfig-depends-on": "jsonData_enableSecureSocksProxy == true"
+          },
+          "orgSlug": {
+            "description": "Organization slug used in Sentry API requests. For https://sentry.io/organizations/acme/, enter acme.",
+            "type": "string",
+            "minLength": 1
+          },
+          "secureSocksProxyUsername": {
+            "description": "Username for a self-managed SOCKS proxy or the selected Grafana Cloud PDC network ID. The SDK defaults to the data source UID when omitted.",
+            "type": "string",
+            "x-dsconfig-depends-on": "jsonData_enableSecureSocksProxy == true"
+          },
+          "timeout": {
+            "description": "Timeout in whole seconds for Sentry HTTP requests. When the secure SOCKS proxy is enabled, this also sets the proxy dial timeout. Zero disables both timeouts.",
+            "type": "number",
+            "default": 30,
+            "minimum": 0
+          },
+          "tlsSkipVerify": {
+            "description": "Disable verification of the Sentry server's TLS certificate.",
+            "type": "boolean",
+            "default": false
+          },
+          "url": {
+            "description": "Base URL of the Sentry instance, without a trailing slash. An empty value uses https://sentry.io.",
+            "type": "string",
+            "default": "https://sentry.io"
+          }
+        }
+      }
+    }
+  },
+  "secureValues": [
+    {
+      "key": "authToken",
+      "description": "Sentry token sent as a bearer token on API requests.",
+      "required": true
+    },
+    {
+      "key": "secureSocksProxyPassword",
+      "description": "Password for a self-managed SOCKS proxy that requires authentication."
+    }
+  ]
+}

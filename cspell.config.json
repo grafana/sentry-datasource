@@ -22,6 +22,7 @@
     "cicd",
     "DataSource",
     "DataSources",
+    "dsconfig",
     "endregion",
     "framestruct",
     "golangci",

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/dsconfig/refs/tags/dsconfig/v0.0.13/dsconfig/schema.json",
+  "schemaVersion": "v1",
+  "pluginType": "grafana-sentry-datasource",
+  "pluginName": "Sentry",
+  "docURL": "https://grafana.com/docs/plugins/grafana-sentry-datasource/latest/configure/",
+  "fields": [
+    {
+      "id": "jsonData_url",
+      "key": "url",
+      "label": "Sentry URL",
+      "description": "Base URL of the Sentry instance, without a trailing slash. An empty value uses https://sentry.io.",
+      "valueType": "string",
+      "target": "jsonData",
+      "role": "endpoint.baseUrl",
+      "defaultValue": "https://sentry.io",
+      "ui": { "component": "input", "placeholder": "https://sentry.io" }
+    },
+    {
+      "id": "jsonData_orgSlug",
+      "key": "orgSlug",
+      "label": "Sentry Org",
+      "description": "Organization slug used in Sentry API requests. For https://sentry.io/organizations/acme/, enter acme.",
+      "valueType": "string",
+      "target": "jsonData",
+      "required": true,
+      "validations": [{ "type": "length", "min": 1 }],
+      "ui": { "component": "input", "placeholder": "Sentry org slug" }
+    },
+    {
+      "id": "secureJsonData_authToken",
+      "key": "authToken",
+      "label": "Sentry Auth Token",
+      "description": "Sentry token sent as a bearer token on API requests.",
+      "valueType": "string",
+      "target": "secureJsonData",
+      "role": "auth.bearer.token",
+      "required": true,
+      "validations": [{ "type": "length", "min": 1 }],
+      "ui": { "component": "input", "placeholder": "Sentry Authentication Token" }
+    },
+    {
+      "id": "jsonData_enableSecureSocksProxy",
+      "key": "enableSecureSocksProxy",
+      "label": "Enable Secure Socks Proxy",
+      "description": "Route Sentry requests through Grafana's secure SOCKS proxy, including Grafana Cloud Private Data Source Connect (PDC). The editor shows this switch when the proxy is enabled in Grafana 10.0 or later.",
+      "valueType": "boolean",
+      "target": "jsonData",
+      "defaultValue": false,
+      "ui": { "component": "switch" }
+    },
+    {
+      "id": "jsonData_tlsSkipVerify",
+      "key": "tlsSkipVerify",
+      "label": "Skip TLS Verify",
+      "description": "Disable verification of the Sentry server's TLS certificate.",
+      "valueType": "boolean",
+      "target": "jsonData",
+      "role": "transport.tlsSkipVerify",
+      "defaultValue": false,
+      "ui": { "component": "switch" }
+    },
+    {
+      "id": "jsonData_secureSocksProxyUsername",
+      "key": "secureSocksProxyUsername",
+      "label": "Proxy username or PDC network ID",
+      "description": "Username for a self-managed SOCKS proxy or the selected Grafana Cloud PDC network ID. The SDK defaults to the data source UID when omitted.",
+      "valueType": "string",
+      "target": "jsonData",
+      "dependsOn": "jsonData_enableSecureSocksProxy == true",
+      "tags": ["provisioning"]
+    },
+    {
+      "id": "secureJsonData_secureSocksProxyPassword",
+      "key": "secureSocksProxyPassword",
+      "label": "Proxy password",
+      "description": "Password for a self-managed SOCKS proxy that requires authentication.",
+      "valueType": "string",
+      "target": "secureJsonData",
+      "dependsOn": "jsonData_enableSecureSocksProxy == true",
+      "tags": ["provisioning"]
+    },
+    {
+      "id": "jsonData_timeout",
+      "key": "timeout",
+      "label": "Request timeout",
+      "description": "Timeout in whole seconds for Sentry HTTP requests. When the secure SOCKS proxy is enabled, this also sets the proxy dial timeout. Zero disables both timeouts.",
+      "valueType": "number",
+      "target": "jsonData",
+      "role": "transport.timeoutSeconds",
+      "defaultValue": 30,
+      "validations": [{ "type": "range", "min": 0 }],
+      "tags": ["provisioning"]
+    },
+    {
+      "id": "jsonData_keepAlive",
+      "key": "keepAlive",
+      "label": "Proxy keep-alive interval",
+      "description": "Interval in whole seconds between TCP keep-alive probes to the proxy. A negative value disables the probes.",
+      "valueType": "number",
+      "target": "jsonData",
+      "defaultValue": 30,
+      "dependsOn": "jsonData_enableSecureSocksProxy == true",
+      "tags": ["provisioning"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "sentry-settings",
+      "title": "Sentry Settings",
+      "order": 1,
+      "fieldRefs": ["jsonData_url", "jsonData_orgSlug", "secureJsonData_authToken"]
+    },
+    {
+      "id": "additional-settings",
+      "title": "Additional settings",
+      "order": 2,
+      "optional": true,
+      "fieldRefs": ["jsonData_enableSecureSocksProxy", "jsonData_tlsSkipVerify"]
+    }
+  ],
+  "instructions": [
+    {
+      "msg": "For all connections, put the organization slug in jsonData.orgSlug and the internal integration token in secureJsonData.authToken. Store a custom Sentry base URL in jsonData.url. Omit the URL to use https://sentry.io. Keep TLS verification enabled unless explicitly asked to skip it.",
+      "tags": ["llm", "auth"]
+    }
+  ]
+}
