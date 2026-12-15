@@ -1,14 +1,17 @@
-name: Deploy to Grafana Cloud
-run-name: Deploy ${{ inputs.branch }} to Grafana Cloud ${{ inputs.environment }} by @${{ github.actor }}
+name: Plugins - Publish plugin
+run-name: Publish ${{ inputs.branch }} scoped to ${{ inputs.scope }} by @${{ github.actor }}
 
 on:
+  # release-please creates the GitHub release, and the docs publish runs on that event.
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       branch:
         description: Branch to publish from. Can be used to deploy PRs to dev
         default: main
-      environment:
-        description: Environment will always publish to all waves (dev + ops + prod). Cloud will publish scoped only to Grafana Cloud, On Prem will publish with Universal scope. Please use Cloud unless emergency fix needed for On Prem customer.
+      scope:
+        description: Publishing always targets all waves (dev + ops + prod). Cloud publishes scoped only to Grafana Cloud, On Prem publishes with Universal scope. Please use Cloud unless an emergency fix is needed for an On Prem customer.
         required: true
         type: choice
         default: "cloud (recommended)"
@@ -23,20 +26,23 @@ on:
 permissions: {}
 
 jobs:
-  cd:
-    name: CD
-    uses: grafana/plugin-ci-workflows/.github/workflows/cd.yml@ci-cd-workflows/v12.1.1
+  publish:
+    name: Publish
+    # data-sources-ci-workflows has no tags, and the zizmor policy allows grafana/* at @main.
+    uses: grafana/data-sources-ci-workflows/.github/workflows/datasource-publish.yml@main
     permissions:
       contents: write
       id-token: write
       attestations: write
       pull-requests: read
     with:
+      # Dispatch inputs are empty on a release event. Only the shared workflow's manual job reads them.
       branch: ${{ github.event.inputs.branch }}
-      environment: 'prod'
-      docs-only: ${{ fromJSON(github.event.inputs.docs-only) }}
-      scopes: ${{ github.event.inputs.environment == 'cloud (recommended)' && 'grafana_cloud' || github.event.inputs.environment == 'on-prem (for emergencies fix to On Prem customers)' && 'universal' }}
+      # The dispatch choice sets the catalog scope. The environment is always prod.
+      environment: prod
+      scopes: ${{ github.event.inputs.scope == 'cloud (recommended)' && 'grafana_cloud' || 'universal' }}
+      # fromJSON('') fails on a release event, where the input is empty.
+      docs-only: ${{ github.event.inputs.docs-only == 'true' }}
       golangci-lint-version: '2.15.0'
-      run-playwright: false
-      github-draft-release: false
       trufflehog-exclude-detectors: SentryToken
+    secrets: inherit
