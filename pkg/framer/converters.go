@@ -157,12 +157,11 @@ func ConvertDeploysResponseToFrame(frameName string, deploys []sentry.SentryDepl
 		dateFinished[index] = deploy.DateFinished
 		urls[index] = deploy.URL
 	}
-	// DateFinished is always set and precedes the nullable DateStarted so that
-	// annotations default to it as the time field.
+	// Annotations default to the first string and time fields: Environment and the always-set DateFinished.
 	frame := data.NewFrame(frameName,
+		data.NewField("Environment", nil, environments),
 		data.NewField("ID", nil, ids),
 		data.NewField("Name", nil, names),
-		data.NewField("Environment", nil, environments),
 		data.NewField("DateFinished", nil, dateFinished),
 		data.NewField("DateStarted", nil, dateStarted),
 		data.NewField("URL", nil, urls),
