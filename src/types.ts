@@ -46,7 +46,6 @@ export type SentryAttribute = {
   name: string;
 };
 export type SentryIssueSort = 'inbox' | 'new' | 'date' | 'priority' | 'freq' | 'user';
-export type SentryEventSort = 'last_seen()' | 'count()' | 'epm()' | 'failure_rate()' | 'level';
 export type SentrySortDirection = 'asc' | 'desc';
 //#endregion
 
@@ -79,7 +78,7 @@ export type SentryEventsQuery = {
   eventsQuery: string;
   eventsDataset?: SentryEventsDataset;
   eventsFields?: string[];
-  eventsSort?: SentryEventSort;
+  eventsSort?: string;
   eventsSortDirection?: SentrySortDirection;
   eventsLimit?: number;
 } & SentryQueryBase<'events'>;
@@ -88,7 +87,7 @@ export type SentrySpansQuery = {
   environments: string[];
   eventsQuery: string;
   eventsFields?: string[];
-  eventsSort?: SentryEventSort;
+  eventsSort?: string;
   eventsSortDirection?: SentrySortDirection;
   eventsLimit?: number;
 } & SentryQueryBase<'spans'>;

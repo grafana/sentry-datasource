@@ -121,6 +121,22 @@ describe('EventsEditor', () => {
     expect(onChange).toHaveBeenCalledWith({ ...query, eventsDataset: undefined });
     expect(onRunQuery).toHaveBeenCalled();
   });
+  it('should offer only the selected fields as sort options', async () => {
+    const query = {
+      queryType: 'events',
+      projectIds: [],
+      environments: [],
+      eventsQuery: '',
+      eventsFields: ['title', 'count()'],
+      refId: 'A',
+    } as SentryEventsQuery;
+    render(
+      <EventsEditor query={query} onChange={jest.fn()} onRunQuery={jest.fn()} datasource={getMockSentryDataSource()} />
+    );
+    // comboboxes render in order: fields, dataset, sort
+    await userEvent.click(screen.getAllByRole('combobox')[2]);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['title', 'count()']);
+  });
   it('should not render the dataset selector for spans queries', () => {
     const query = {
       queryType: 'spans',

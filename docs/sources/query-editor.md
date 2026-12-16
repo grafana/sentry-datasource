@@ -36,12 +36,12 @@ This document explains how to use the Sentry query editor to build queries and v
 
 Every query type includes the following shared fields.
 
-| Field            | Description                                                                                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field            | Description                                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | **Query Type**   | The type of Sentry data to query. Select one of: Issues, Events, Spans, Events Stats, Spans Stats, Release Health (Sessions), or Stats. |
-| **Projects**     | (Optional) Filter results by one or more Sentry projects.                                                                                                  |
-| **Environments** | (Optional) Filter results by one or more Sentry environments. Not available for Stats queries.                                                             |
-| **Interval**     | (Optional) Format: `[number][unit]` where unit is `m` (minutes), `h` (hours), `d` (days), or `w` (weeks). Example: `1h`.                                   |
+| **Projects**     | (Optional) Filter results by one or more Sentry projects.                                                                               |
+| **Environments** | (Optional) Filter results by one or more Sentry environments. Not available for Stats queries.                                          |
+| **Interval**     | (Optional) Format: `[number][unit]` where unit is `m` (minutes), `h` (hours), `d` (days), or `w` (weeks). Example: `1h`.                |
 
 ## Query types
 
@@ -86,7 +86,7 @@ Use the Events query type to retrieve a list of Sentry events. Results are filte
 | **Query**          | (Optional) A Sentry search query to filter results. Refer to the [Sentry search syntax documentation](https://docs.sentry.io/product/sentry-basics/search/) for details. Run with Shift+Enter.                                                               |
 | **Dataset**        | (Optional) The Sentry dataset to query: `errors` or `transactions`. When unset, Sentry queries its default Discover dataset, as in earlier plugin versions.                                                                                                  |
 | **Fields**         | The Sentry field names to fetch. Select from suggested fields or enter custom field names. Default fields: `id`, `title`, `project`, `project.id`, `release`, `count()`, `epm()`, `last_seen()`, `level`, `event.type`, `platform`. Tags are auto-completed. |
-| **Sort By**        | (Optional) The sort order for results. Options: Last Seen, Count, Events per minute, Failure rate, Level. You can also enter a custom sort field.                                                                                                            |
+| **Sort By**        | (Optional) The field to sort results by. The options are the fields selected in **Fields**, because Sentry rejects a sort on a field that is not selected.                                                                                                   |
 | **Sort Direction** | (Optional) Ascending or Descending. Appears when a sort field is selected.                                                                                                                                                                                   |
 | **Limit**          | (Optional) The maximum number of results to return. Maximum: `100`.                                                                                                                                                                                          |
 
@@ -108,7 +108,7 @@ Use the Spans query type to retrieve span data from Sentry. This query type uses
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Query**          | (Optional) A Sentry search query to filter results. Run with Shift+Enter.                                                          |
 | **Fields**         | The span field names to fetch. Default fields: `id`, `span.op`, `span.description`, `count()`. Span attributes are auto-completed. |
-| **Sort By**        | (Optional) The sort order for results. You can also enter a custom sort field.                                                     |
+| **Sort By**        | (Optional) The field to sort results by. The options are the fields selected in **Fields**.                                        |
 | **Sort Direction** | (Optional) Ascending or Descending. Appears when a sort field is selected.                                                         |
 | **Limit**          | (Optional) The maximum number of results to return. Maximum: `100`.                                                                |
 
@@ -121,13 +121,13 @@ Use the Spans query type to retrieve span data from Sentry. This query type uses
 
 Use the Events Stats query type to retrieve time-series data for Sentry events, suitable for graphing trends over time. Results are filtered based on the dashboard time range.
 
-| Field       | Description                                                                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Query**   | (Optional) A Sentry search query to filter results. Run with Shift+Enter.                                                                                                                                                           |
-| **Y-axis**  | (Required) One or more fields to plot on the y-axis. Enter field names and press Enter to add each one.                                                                                                                             |
-| **Group**   | (Optional) One or more fields or tags to group results by. Enter values and press Enter to add each one.                                                                                                                            |
-| **Sort By** | (Optional) The field to sort grouped results by, such as an aggregate like `-count()` or a **Group** field.                                                                                                                         |
-| **Limit**   | (Optional) The maximum number of result groups. Maximum: `10`, a cap imposed by the Sentry API.                                                                                                                                     |
+| Field       | Description                                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------------------- |
+| **Query**   | (Optional) A Sentry search query to filter results. Run with Shift+Enter.                                   |
+| **Y-axis**  | (Required) One or more fields to plot on the y-axis. Enter field names and press Enter to add each one.     |
+| **Group**   | (Optional) One or more fields or tags to group results by. Enter values and press Enter to add each one.    |
+| **Sort By** | (Optional) The field to sort grouped results by, such as an aggregate like `-count()` or a **Group** field. |
+| **Limit**   | (Optional) The maximum number of result groups. Maximum: `10`, a cap imposed by the Sentry API.             |
 
 {{< admonition type="note" >}}
 Grouped Events Stats queries temporarily use Sentry's earlier statistics endpoint rather than the documented `events-timeseries` API, because the documented endpoint currently returns an internal error for grouped queries on error and transaction data. This is transparent to dashboards, keeps the pre-3.0 sorting and legend behavior for grouped queries, and will be removed once the upstream issue is resolved.
@@ -175,17 +175,17 @@ There are no per-status fields such as `session.crashed` or `session.healthy`. T
 
 Queries saved with plugin versions before 3.0.0 used the Metrics query type name with different field names. The query type value is unchanged, so saved queries keep working once their **Field** and **Sort By** selections are re-selected using the new names:
 
-| Field before 3.0.0                                                                                                            | Field from 3.0.0                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `session.all`                                                                                                                 | `sum(session)`                                                                                                                        |
-| `count_unique(sentry.sessions.user)`                                                                                          | `count_unique(user)`                                                                                                                  |
-| `session.crash_free_rate`                                                                                                     | `crash_free_rate(session)`                                                                                                            |
-| `session.crash_free_user_rate`                                                                                                | `crash_free_rate(user)`                                                                                                               |
-| `session.crash_rate`                                                                                                          | `crash_rate(session)`                                                                                                                 |
-| `session.crash_user_rate`                                                                                                     | `crash_rate(user)`                                                                                                                    |
-| `session.anr_rate`                                                                                                            | `anr_rate()`                                                                                                                          |
-| `session.foreground_anr_rate`                                                                                                 | `foreground_anr_rate()`                                                                                                               |
-| Per-status fields (`session.crashed`, `session.errored`, `session.healthy`, `session.abnormal`, and their `_user` variants)   | `sum(session)` or `count_unique(user)` with **Group By** set to `session.status`, or a query filter such as `session.status:crashed`  |
+| Field before 3.0.0                                                                                                          | Field from 3.0.0                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `session.all`                                                                                                               | `sum(session)`                                                                                                                       |
+| `count_unique(sentry.sessions.user)`                                                                                        | `count_unique(user)`                                                                                                                 |
+| `session.crash_free_rate`                                                                                                   | `crash_free_rate(session)`                                                                                                           |
+| `session.crash_free_user_rate`                                                                                              | `crash_free_rate(user)`                                                                                                              |
+| `session.crash_rate`                                                                                                        | `crash_rate(session)`                                                                                                                |
+| `session.crash_user_rate`                                                                                                   | `crash_rate(user)`                                                                                                                   |
+| `session.anr_rate`                                                                                                          | `anr_rate()`                                                                                                                         |
+| `session.foreground_anr_rate`                                                                                               | `foreground_anr_rate()`                                                                                                              |
+| Per-status fields (`session.crashed`, `session.errored`, `session.healthy`, `session.abnormal`, and their `_user` variants) | `sum(session)` or `count_unique(user)` with **Group By** set to `session.status`, or a query filter such as `session.status:crashed` |
 
 #### Release Health use cases
 

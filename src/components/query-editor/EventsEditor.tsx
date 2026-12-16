@@ -4,15 +4,9 @@ import { Input, QueryField, Select } from '@grafana/ui';
 import { SentryDataSource } from 'datasource';
 import { sortBy } from 'lodash';
 import React, { useEffect } from 'react';
-import { SentryEventsDatasetOptions, SentryEventSortDirectionOptions, SentryEventSortOptions } from '../../constants';
+import { SentryEventsDatasetOptions, SentryEventSortDirectionOptions } from '../../constants';
 import { selectors } from '../../selectors';
-import type {
-  SentryEventsDataset,
-  SentryEventSort,
-  SentryEventsQuery,
-  SentrySortDirection,
-  SentrySpansQuery,
-} from '../../types';
+import type { SentryEventsDataset, SentryEventsQuery, SentrySortDirection, SentrySpansQuery } from '../../types';
 
 interface EventsEditorProps {
   query: SentryEventsQuery | SentrySpansQuery;
@@ -113,7 +107,7 @@ const EventsLikeEditor = ({
     onChange({ ...query, eventsFields: eventsFields });
     onRunQuery();
   };
-  const onEventsSortChange = (eventsSort: SentryEventSort | undefined) => {
+  const onEventsSortChange = (eventsSort: string | undefined) => {
     onChange({ ...query, eventsSort: eventsSort });
     onRunQuery();
   };
@@ -189,14 +183,14 @@ const EventsLikeEditor = ({
             tooltip={selectors.components.QueryEditor.Events.Sort.tooltip}
             label={selectors.components.QueryEditor.Events.Sort.label}
           >
+            {/* Sentry rejects a sort on a field that is not selected, so only the selected fields are offered. */}
             <Select
-              options={SentryEventSortOptions}
+              options={toOptions(query.eventsFields ?? [])}
               value={query.eventsSort}
               width={28}
-              onChange={(e) => onEventsSortChange(e?.value!)}
+              onChange={(e) => onEventsSortChange(e?.value)}
               className="inline-element"
               placeholder={selectors.components.QueryEditor.Events.Sort.placeholder}
-              allowCustomValue={true}
               isClearable={true}
             />
           </EditorField>
