@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.2.13](https://github.com/grafana/sentry-datasource/compare/v2.2.12...v2.2.13) (2026-12-16)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** bump cross-spawn to 7.1.2 for CVE-2026-137199 ([#766](https://github.com/grafana/sentry-datasource/issues/766)) ([3cc9c70](https://github.com/grafana/sentry-datasource/commit/3cc9c70bfb9cecb72050736ed472d70e28f6cf8d))
+* **deps:** update backend dependencies ([#776](https://github.com/grafana/sentry-datasource/issues/776)) ([23930a2](https://github.com/grafana/sentry-datasource/commit/23930a2f96740655a3e783a0482cc527e764ba6f))
+
+
+### 🤖 Continuous Integration
+
+* automate release pull requests with release-please ([#729](https://github.com/grafana/sentry-datasource/issues/729)) ([4b6ac89](https://github.com/grafana/sentry-datasource/commit/4b6ac89ce8d9b4f179177e8040ebda044b19c39d))
+* require conventional commit pr titles ([#729](https://github.com/grafana/sentry-datasource/issues/729)) ([4b6ac89](https://github.com/grafana/sentry-datasource/commit/4b6ac89ce8d9b4f179177e8040ebda044b19c39d))
+
 ## 2.2.12
 
 - Fix a connection freeze between Grafana and the plugin under heavy query load by updating google.golang.org/grpc to v1.85.0 ([grpc/grpc-go#9330](https://github.com/grpc/grpc-go/issues/9330))
