@@ -1072,8 +1072,12 @@ func TestSentryDatasource_Releases(t *testing.T) {
 
 		ds := plugin.NewDatasourceInstance(sc)
 		ctx := context.TODO()
+		timeRange := backend.TimeRange{
+			From: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+			To:   time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
+		}
 
-		res, _ := ds.QueryData(ctx, &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(query)}}})
+		res, _ := ds.QueryData(ctx, &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(query), TimeRange: timeRange}}})
 
 		// Assert that there are no errors and the data frame is correctly formed
 		assert.Nil(t, res.Responses["A"].Error)
@@ -1101,6 +1105,8 @@ func TestSentryDatasource_Releases(t *testing.T) {
 		require.Contains(t, frame.Meta.ExecutedQueryString, "query=webapp")
 		require.Contains(t, frame.Meta.ExecutedQueryString, "project=project_id")
 		require.Contains(t, frame.Meta.ExecutedQueryString, "environment=dev")
+		require.Contains(t, frame.Meta.ExecutedQueryString, "start=2026-01-01T00%3A00%3A00Z")
+		require.Contains(t, frame.Meta.ExecutedQueryString, "end=2026-03-01T00%3A00%3A00Z")
 	})
 }
 

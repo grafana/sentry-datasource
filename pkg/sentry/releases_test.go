@@ -2,6 +2,7 @@ package sentry_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/grafana/sentry-datasource/pkg/sentry"
 	"github.com/stretchr/testify/assert"
@@ -54,6 +55,15 @@ func TestGetReleasesInput_ToQuery(t *testing.T) {
 				Limit:            50,
 			},
 			want: "/api/0/organizations/test-org/releases/?environment=prod&environment=dev&per_page=50&project=123&project=456&query=webapp%401",
+		},
+		{
+			name: "time range is sent as start and end",
+			input: sentry.GetReleasesInput{
+				OrganizationSlug: "test-org",
+				From:             time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+				To:               time.Date(2026, 1, 2, 12, 30, 0, 0, time.UTC),
+			},
+			want: "/api/0/organizations/test-org/releases/?end=2026-01-02T12%3A30%3A00Z&per_page=100&start=2026-01-01T00%3A00%3A00Z",
 		},
 	}
 

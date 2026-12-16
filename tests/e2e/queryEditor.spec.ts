@@ -305,8 +305,7 @@ test.describe('Query editor with live Sentry data', () => {
     await page.goto(exploreUrl({ queryType: 'uptime', eventsQuery: '' }));
     await responsePromise;
 
-    // The live org has no uptime monitors, so only assert the query round-trips successfully
-    // through the uptime_results dataset.
+    // Rows depend on the live org having uptime monitors, so assert only the uptime_results round trip.
     expect(getBody()?.results?.A?.status).toBe(200);
     const frames = getBody()?.results?.A?.frames ?? [];
     expect(frames.length).toBeGreaterThan(0);
@@ -315,20 +314,20 @@ test.describe('Query editor with live Sentry data', () => {
 
   test('Releases: returns a table of releases', async ({ page, explorePage }) => {
     const { responsePromise, getBody } = waitForQueryDataResponseWithBody(explorePage);
-    await page.goto(exploreUrl({ queryType: 'releases' }));
+    await page.goto(exploreUrl({ queryType: 'releases' }, PROVISIONED_UID, { from: 'now-5y', to: 'now' }));
     await responsePromise;
 
     expect(getBody()?.results?.A?.status).toBe(200);
     const frames = getBody()?.results?.A?.frames ?? [];
     expect(frames.length).toBeGreaterThan(0);
+    expect(frames[0].schema?.meta?.executedQueryString).toContain('&start=');
+    expect(frames[0].schema?.meta?.executedQueryString).toContain('end=');
     const fieldNames = frames[0].schema?.fields?.map((field) => field.name) ?? [];
     expect(fieldNames).toEqual(expect.arrayContaining(['Version', 'DateCreated']));
     expect(frames[0].data?.values?.[0]?.length ?? 0).toBeGreaterThan(0);
   });
 
   test('Deploys: query succeeds for an existing release', async ({ page, explorePage, request }) => {
-    // Discover a release version from the live org rather than hardcoding one, so the test
-    // skips with a clear message rather than timing out if the org's releases change.
     const settingsResponse = await request.get(`/api/datasources/uid/${PROVISIONED_UID}`);
     test.skip(!settingsResponse.ok(), 'Could not read the provisioned datasource settings');
     const settings = (await settingsResponse.json()) as { jsonData?: { orgSlug?: string } };
@@ -346,7 +345,7 @@ test.describe('Query editor with live Sentry data', () => {
     await page.goto(exploreUrl({ queryType: 'deploys', deploysReleaseVersion: version }));
     await responsePromise;
 
-    // The live org's release has no deploys, so only assert the query round-trips successfully.
+    // Rows depend on the release having deploys, so assert only the round trip.
     expect(getBody()?.results?.A?.status).toBe(200);
     expect(getBody()?.results?.A?.frames?.length ?? 0).toBeGreaterThan(0);
   });

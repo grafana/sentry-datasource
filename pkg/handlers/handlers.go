@@ -275,6 +275,8 @@ func HandleReleases(client sentry.SentryClient, query query.SentryQuery, backend
 		ProjectIds:       query.ProjectIds,
 		Environments:     query.Environments,
 		Query:            query.ReleasesQuery,
+		From:             backendQuery.TimeRange.From,
+		To:               backendQuery.TimeRange.To,
 		Limit:            query.ReleasesLimit,
 	})
 	if err != nil {

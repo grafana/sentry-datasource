@@ -38,6 +38,8 @@ type GetReleasesInput struct {
 	ProjectIds       []string
 	Environments     []string
 	Query            string
+	From             time.Time
+	To               time.Time
 	Limit            int64
 }
 
@@ -49,6 +51,10 @@ func (gri *GetReleasesInput) ToQuery() string {
 	params := url.Values{}
 	if gri.Query != "" {
 		params.Set("query", gri.Query)
+	}
+	if !gri.From.IsZero() && !gri.To.IsZero() {
+		params.Set("start", gri.From.Format("2006-01-02T15:04:05Z07:00"))
+		params.Set("end", gri.To.Format("2006-01-02T15:04:05Z07:00"))
 	}
 	params.Set("per_page", strconv.FormatInt(gri.Limit, 10))
 	for _, projectId := range gri.ProjectIds {
@@ -90,9 +96,7 @@ func (sc *SentryClient) GetReleaseDeploys(args GetReleaseDeploysInput) ([]Sentry
 	return out, sc.BaseURL + executedQueryString, err
 }
 
-// listReleasesPerPage and maxListReleasesPages bound the resource call backing
-// the releases template variable so it cannot page through an unbounded
-// release history.
+// The releases variable stops after maxListReleasesPages so it never pages through an unbounded history.
 const listReleasesPerPage = 100
 const maxListReleasesPages = 10
 
