@@ -6,11 +6,17 @@ import { sortBy } from 'lodash';
 import React, { useEffect } from 'react';
 import { SentryEventsDatasetOptions, SentryEventSortDirectionOptions } from '../../constants';
 import { selectors } from '../../selectors';
-import type { SentryEventsDataset, SentryEventsQuery, SentrySortDirection, SentrySpansQuery } from '../../types';
+import type {
+  SentryEventsDataset,
+  SentryEventsQuery,
+  SentrySortDirection,
+  SentrySpansQuery,
+  SentryUptimeQuery,
+} from '../../types';
 
 interface EventsEditorProps {
-  query: SentryEventsQuery | SentrySpansQuery;
-  onChange: (value: SentryEventsQuery | SentrySpansQuery) => void;
+  query: SentryEventsQuery | SentrySpansQuery | SentryUptimeQuery;
+  onChange: (value: SentryEventsQuery | SentrySpansQuery | SentryUptimeQuery) => void;
   onRunQuery: () => void;
   datasource: SentryDataSource;
 }
@@ -31,6 +37,10 @@ const EVENTS_DEFAULT_FIELDS = [
   'platform',
 ];
 const SPANS_DEFAULT_FIELDS = ['id', 'span.op', 'span.description', 'count()'];
+const UPTIME_DEFAULT_FIELDS = ['uptime_rule', 'check_status', 'http_status_code', 'duration_ms', 'region', 'timestamp'];
+// There is no attribute autocomplete endpoint for the uptime_results dataset,
+// so the editor offers a static list of the remaining known result fields.
+const UPTIME_SUGGESTED_FIELDS = ['check_id', 'scheduled_check_time', 'trace', 'environment', 'project'];
 
 type Option = SelectableValue<string>;
 
@@ -66,6 +76,20 @@ export const SpansEditor = ({ query, onChange, onRunQuery, datasource }: EventsE
       onRunQuery={onRunQuery}
       datasource={datasource}
       defaultFields={SPANS_DEFAULT_FIELDS}
+      suggestFields={suggestFields}
+    />
+  );
+};
+
+export const UptimeEditor = ({ query, onChange, onRunQuery, datasource }: EventsEditorProps) => {
+  const suggestFields = async () => toOptions(UPTIME_SUGGESTED_FIELDS);
+  return (
+    <EventsLikeEditor
+      query={query}
+      onChange={onChange}
+      onRunQuery={onRunQuery}
+      datasource={datasource}
+      defaultFields={UPTIME_DEFAULT_FIELDS}
       suggestFields={suggestFields}
     />
   );
