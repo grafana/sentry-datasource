@@ -2,7 +2,6 @@ package plugin_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
@@ -28,7 +27,9 @@ func Test_QueryData(t *testing.T) {
 			"queryType" : "issues"
 		}`)}}})
 		assert.NotNil(t, res.Responses["A"].Error)
-		assert.Equal(t, backend.DownstreamError(errors.New("400 Unknown error")), res.Responses["A"].Error)
+		assert.Equal(t, "400 Unknown error", res.Responses["A"].Error.Error())
+		assert.Equal(t, backend.ErrorSourceDownstream, res.Responses["A"].ErrorSource)
+		assert.Equal(t, backend.StatusBadRequest, res.Responses["A"].Status)
 	})
 
 	t.Run("invalid response with valid status code should capture error", func(t *testing.T) {
@@ -50,7 +51,28 @@ func Test_QueryData(t *testing.T) {
 			"queryType" : "issues"
 		}`)}}})
 		assert.NotNil(t, res.Responses["A"].Error)
-		assert.Equal(t, backend.DownstreamError(errors.New("400 Unknown error simulated error")), res.Responses["A"].Error)
+		assert.Equal(t, "400 Unknown error simulated error", res.Responses["A"].Error.Error())
+		assert.Equal(t, backend.ErrorSourceDownstream, res.Responses["A"].ErrorSource)
+		assert.Equal(t, backend.StatusBadRequest, res.Responses["A"].Status)
+	})
+
+	t.Run("sentry server error should keep its status", func(t *testing.T) {
+		client := util.NewFakeClient(util.FakeDoer{Body: `{ "detail" : "Internal error" }`, ExpectedStatusCode: 500, ExpectedStatus: "500 Internal Server Error"})
+		ds := plugin.NewDatasourceInstance(client)
+		res, _ := ds.QueryData(context.TODO(), &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(`{
+			"queryType" : "issues"
+		}`)}}})
+		assert.Equal(t, "500 Internal Server Error Internal error", res.Responses["A"].Error.Error())
+		assert.Equal(t, backend.StatusInternal, res.Responses["A"].Status)
+	})
+
+	t.Run("non-API errors leave the status for the SDK to infer", func(t *testing.T) {
+		client := util.NewFakeClient(util.FakeDoer{Body: "{}"})
+		ds := plugin.NewDatasourceInstance(client)
+		res, _ := ds.QueryData(context.TODO(), &backend.QueryDataRequest{Queries: []backend.DataQuery{{RefID: "A", JSON: []byte(`{
+			"queryType" : "issues"
+		}`)}}})
+		assert.Equal(t, backend.Status(0), res.Responses["A"].Status)
 	})
 }
 
