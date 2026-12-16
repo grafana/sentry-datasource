@@ -14,8 +14,15 @@ type QueryTypePickerProps = Pick<
 
 export const QueryTypePicker = ({ query, onChange, onRunQuery }: QueryTypePickerProps) => {
   const onQueryTypeChange = (queryType?: QueryType) => {
-    if (queryType) {
-      onChange({ ...query, queryType } as SentryQuery);
+    if (queryType && queryType !== query.queryType) {
+      // Each events-like type has its own default fields and sorts, and uptime rejects aggregates such as count().
+      onChange({
+        ...query,
+        queryType,
+        eventsFields: undefined,
+        eventsSort: undefined,
+        eventsSortDirection: undefined,
+      } as SentryQuery);
       onRunQuery();
     }
   };
