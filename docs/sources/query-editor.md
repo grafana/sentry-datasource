@@ -132,7 +132,7 @@ Use the Uptime query type to retrieve the results of [Sentry Uptime Monitoring](
 | **Sort Direction** | (Optional) Ascending or Descending. Appears when a sort field is selected.                                                                  |
 | **Limit**          | (Optional) The maximum number of results to return. Maximum: `100`.                                                                         |
 
-The Sentry API does not yet support aggregate functions, such as `count()`, or time-series queries for uptime results, so uptime data is available as a table of individual check results only.
+The Sentry API does not support aggregate functions, such as `count()`, or time-series queries for uptime results, so uptime data is available as a table of individual check results only.
 
 #### Uptime query examples
 
@@ -217,19 +217,19 @@ Queries saved with plugin versions before 3.0.0 used the Metrics query type name
 
 ### Releases
 
-Use the Releases query type to retrieve a list of releases for the selected projects and environments. Results are not filtered by the dashboard time range. Sentry returns the most recently created releases first.
+Use the Releases query type to retrieve a list of releases for the selected projects and environments. Results include only the releases created within the dashboard time range. Sentry returns the most recently created releases first.
 
-| Field     | Description                                                                       |
-| --------- | --------------------------------------------------------------------------------- |
-| **Query** | (Optional) Filter releases to those whose version contains this text.             |
-| **Limit** | (Optional) The maximum number of releases to return, up to `100`. Default: `100`. |
+| Field      | Description                                                                       |
+| ---------- | --------------------------------------------------------------------------------- |
+| **Filter** | (Optional) Filter releases to those whose version contains this text.             |
+| **Limit**  | (Optional) The maximum number of releases to return, up to `100`. Default: `100`. |
 
 Each result row contains the `Version`, `ShortVersion`, `DateCreated`, `DateReleased`, `FirstEvent`, `LastEvent`, `CommitCount`, `DeployCount`, `NewGroups`, `Projects`, and `URL` fields.
 
 #### Releases use cases
 
-- **Release overview:** Leave **Query** empty to list the latest releases for the selected projects in a table panel.
-- **Track a release line:** Set **Query** to `2.1` to list only releases whose version contains `2.1`.
+- **Release overview:** Leave **Filter** empty to list the releases created in the dashboard time range for the selected projects in a table panel.
+- **Track a release line:** Set **Filter** to `2.1` to list only releases whose version contains `2.1`.
 - **Release markers on graphs:** Use a Releases annotation query with `DateCreated` (the default) or `DateReleased` as the time field. Refer to [Sentry annotations](https://grafana.com/docs/plugins/grafana-sentry-datasource/latest/annotations/).
 
 For more information about Sentry releases, refer to the [Sentry Releases documentation](https://docs.sentry.io/product/releases/).
@@ -238,17 +238,17 @@ For more information about Sentry releases, refer to the [Sentry Releases docume
 
 Use the Deploys query type to retrieve the deploys of a single Sentry release.
 
-| Field               | Description                                                                                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Release version** | (Required) The version of the release to list deploys for. Template variables are supported, so the field pairs well with a dashboard variable that uses the **Releases** variable query type. |
-| **Limit**           | (Optional) The maximum number of deploys to return, up to `100`. Default: `100`.                                                                                                               |
+| Field               | Description                                                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Release Version** | (Required) The version of the release to list deploys for. Template variables are supported, such as a single-value dashboard variable that uses the **Releases** variable query type. |
+| **Limit**           | (Optional) The maximum number of deploys to return, up to `100`. Default: `100`.                                                                                                       |
 
-The **Projects** and **Environments** filters are not available for this query type. The release version alone determines which deploys are returned. Each result row contains the deploy's `ID`, `Name`, `Environment`, `DateFinished`, `DateStarted`, and `URL` fields.
+The **Projects** and **Environments** filters are not available for this query type. The release version alone determines which deploys are returned. Each result row contains the deploy's `Environment`, `ID`, `Name`, `DateFinished`, `DateStarted`, and `URL` fields.
 
 #### Deploys use cases
 
 - **Deploy history:** Enter a release version to list every deploy of that release, with its environment and timings, in a table panel.
-- **Variable-driven deploys:** Create a `release` dashboard variable with the **Releases** variable query type and enter `$release` in **Release version** to switch between releases. Refer to [Sentry template variables](https://grafana.com/docs/plugins/grafana-sentry-datasource/latest/template-variables/).
+- **Variable-driven deploys:** Create a `release` dashboard variable with the **Releases** variable query type and enter `$release` in **Release Version** to switch between releases. Refer to [Sentry template variables](https://grafana.com/docs/plugins/grafana-sentry-datasource/latest/template-variables/).
 - **Deploy markers on graphs:** Use a Deploys annotation query with `DateFinished` as the time field. Refer to [Sentry annotations](https://grafana.com/docs/plugins/grafana-sentry-datasource/latest/annotations/).
 
 ### Stats

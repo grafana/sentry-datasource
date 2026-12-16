@@ -49,7 +49,7 @@ All Sentry query types are available for annotations. The **Issues**, **Events**
 
 For Issues queries, the `FirstSeen` and `LastSeen` timestamps are the issue's whole-of-life values, matching what the Sentry UI displays. By default, annotations use the first time field in the result, so issue markers appear at `FirstSeen`, and an issue first seen before the visible time range doesn't produce a marker inside it. To mark an issue's first and last matching events within the dashboard time range instead, map the annotation **Time** field to `FirstSeenInRange` in the annotation editor, and optionally **Time end** to `LastSeenInRange` to render a range.
 
-By default, annotations use the first time field in the result: `DateCreated` for Releases queries and `DateFinished` for Deploys queries. To use a different field, such as `DateReleased`, map it explicitly in the annotation's field mappings.
+By default, annotations use the first time field in the result: `DateCreated` for Releases queries and `DateFinished` for Deploys queries. The annotation text defaults to the first text field: `Version` for Releases queries and `Environment` for Deploys queries. To use a different field, such as `DateReleased`, map it explicitly in the annotation's field mappings.
 
 ## Create an annotation query
 

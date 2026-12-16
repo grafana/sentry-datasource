@@ -103,8 +103,8 @@ Create a variable scoped to a specific team's projects:
 
 Create a release variable and use it to drive a Deploys query:
 
-1. Create a variable named `release` with **Query Type** set to **Releases**. Optionally select **Project IDs** to only list releases for specific projects.
-1. In a query with **Query Type** set to **Deploys**, enter `$release` in the **Release version** field.
+1. Create a variable named `release` with **Query Type** set to **Releases**. Optionally select **Project IDs** to only list releases for specific projects. Leave **Multi-value** and **Include All option** off, because a Deploys query lists the deploys of one release.
+1. In a query with **Query Type** set to **Deploys**, enter `$release` in the **Release Version** field.
 1. When a user selects a release, the query returns the deploys of that release. To mark those deploys on graphs, use the same query in an annotation with `DateFinished` as the time field.
 
 For more information about using variables in queries, refer to [Variable syntax](https://grafana.com/docs/grafana/<GRAFANA_VERSION>/dashboards/variables/variable-syntax/).
