@@ -31,7 +31,7 @@ Before configuring the data source, ensure you have:
 
 - **Grafana version:** Grafana 10.4.0 or later.
 - **Grafana permissions:** Organization administrator role. Refer to [Permissions](https://grafana.com/docs/grafana/<GRAFANA_VERSION>/administration/roles-and-permissions/) for more information.
-- **Sentry account:** An active Sentry account.
+- **Sentry account:** An active Sentry account on [sentry.io](https://sentry.io/), or self-hosted Sentry 23.12.0 or later. Earlier self-hosted releases reject Events and Events Stats queries with a `400` error.
 - **Sentry role:** The Admin, Manager, or Owner role in Sentry, required to create an internal integration token.
 
 ## Get an authentication token from Sentry
