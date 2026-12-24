@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.14](https://github.com/grafana/sentry-datasource/compare/v2.2.13...v2.2.14) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** bump Go to 1.27.5 and plugin-ci-workflows to v13.0.2 ([#781](https://github.com/grafana/sentry-datasource/issues/781)) ([2d73989](https://github.com/grafana/sentry-datasource/commit/2d7398987fa3201c6c80f39b863c0526a9fb88fe))
+
 ## [2.2.13](https://github.com/grafana/sentry-datasource/compare/v2.2.12...v2.2.13) (2026-12-16)
 
 
