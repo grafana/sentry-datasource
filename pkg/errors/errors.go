@@ -19,12 +19,20 @@ var (
 	ErrorUnknownQueryType                = errors.New("unknown query type")
 )
 
-// GetErrorResponse returns a DataResponse with an error frame.
+type statusCoder interface {
+	StatusCode() int
+}
+
+// GetErrorResponse returns a DataResponse with an error frame and, for Sentry API errors, the API's HTTP status.
 func GetErrorResponse(response backend.DataResponse, executedQueryString string, err error) backend.DataResponse {
 	if err != nil {
 		errResponse := backend.ErrorResponseWithErrorSource(err)
 		response.Error = errResponse.Error
 		response.ErrorSource = errResponse.ErrorSource
+		var statusErr statusCoder
+		if errors.As(err, &statusErr) {
+			response.Status = backend.Status(statusErr.StatusCode())
+		}
 		frame := data.NewFrame("Error")
 		frame.Meta = &data.FrameMeta{
 			ExecutedQueryString: executedQueryString,

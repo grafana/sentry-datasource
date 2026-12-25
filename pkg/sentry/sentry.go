@@ -37,11 +37,33 @@ type SentryErrorResponse struct {
 	Detail string `json:"detail"`
 }
 
+type apiError struct {
+	statusCode int
+	message    string
+}
+
+func (e *apiError) Error() string {
+	return e.message
+}
+
+func (e *apiError) StatusCode() int {
+	return e.statusCode
+}
+
 func sourceError(source backend.ErrorSource, err error) error {
 	if source == backend.ErrorSourceDownstream {
 		return backend.DownstreamError(err)
 	}
 	return backend.PluginError(err)
+}
+
+func responseError(res *http.Response) error {
+	var errResponse SentryErrorResponse
+	if err := json.NewDecoder(res.Body).Decode(&errResponse); err != nil {
+		errResponse.Detail = err.Error()
+	}
+	message := strings.TrimSpace(fmt.Sprintf("%s %s", res.Status, errResponse.Detail))
+	return sourceError(backend.ErrorSourceFromHTTPStatus(res.StatusCode), &apiError{statusCode: res.StatusCode, message: message})
 }
 
 func closeHttpResponseBody(res *http.Response) {
@@ -82,18 +104,11 @@ func (sc *SentryClient) FetchWithPagination(path string, out interface{}) (strin
 		}
 	}
 
-	if res.StatusCode == http.StatusOK {
-		if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
-			return "", err
-		}
-	} else {
-		var errResponse SentryErrorResponse
-		if err := json.NewDecoder(res.Body).Decode(&errResponse); err != nil {
-			errorMessage := strings.TrimSpace(fmt.Sprintf("%s %s", res.Status, err.Error()))
-			return "", sourceError(backend.ErrorSourceFromHTTPStatus(res.StatusCode), errors.New(errorMessage))
-		}
-		errorMessage := strings.TrimSpace(fmt.Sprintf("%s %s", res.Status, errResponse.Detail))
-		return "", sourceError(backend.ErrorSourceFromHTTPStatus(res.StatusCode), errors.New(errorMessage))
+	if res.StatusCode != http.StatusOK {
+		return "", responseError(res)
+	}
+	if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
+		return "", err
 	}
 	return nextURL, nil
 }
@@ -109,18 +124,8 @@ func (sc *SentryClient) Fetch(path string, out interface{}) error {
 	}
 	defer closeHttpResponseBody(res)
 
-	if res.StatusCode == http.StatusOK {
-		if err := json.NewDecoder(res.Body).Decode(&out); err != nil {
-			return err
-		}
-	} else {
-		var errResponse SentryErrorResponse
-		if err := json.NewDecoder(res.Body).Decode(&errResponse); err != nil {
-			errorMessage := strings.TrimSpace(fmt.Sprintf("%s %s", res.Status, err.Error()))
-			return sourceError(backend.ErrorSourceFromHTTPStatus(res.StatusCode), errors.New(errorMessage))
-		}
-		errorMessage := strings.TrimSpace(fmt.Sprintf("%s %s", res.Status, errResponse.Detail))
-		return sourceError(backend.ErrorSourceFromHTTPStatus(res.StatusCode), errors.New(errorMessage))
+	if res.StatusCode != http.StatusOK {
+		return responseError(res)
 	}
-	return err
+	return json.NewDecoder(res.Body).Decode(&out)
 }
