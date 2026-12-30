@@ -84,9 +84,9 @@ Get notified when the number of unresolved issues exceeds a threshold:
 
 Monitor for p95 latency regressions in a specific transaction:
 
-1. Select **Events Stats** as the query type.
-1. Set **Y-axis** to `p95()`.
-1. Set **Query** to `event.type:transaction transaction:<TRANSACTION_NAME>`.
+1. Select **Spans Stats** as the query type.
+1. Set **Y-axis** to `p95(span.duration)`.
+1. Set **Query** to `is_transaction:true transaction:<TRANSACTION_NAME>`.
 1. Add a **Reduce** expression with function **Last**.
 1. Add a **Threshold** expression to alert when the p95 value exceeds an acceptable duration in milliseconds.
 

@@ -35,7 +35,7 @@ All Sentry query types are available for annotations. The **Issues** and **Event
 | Query type   | Recommended | Notes                                                                                      |
 | ------------ | ----------- | ------------------------------------------------------------------------------------------ |
 | Issues       | Yes         | Uses `FirstSeen` and `LastSeen` timestamps. Best for marking when issues appeared.         |
-| Events       | Yes         | Uses event timestamps. Useful for marking individual error or transaction events.          |
+| Events       | Yes         | Uses event timestamps. Useful for marking individual error events.                         |
 | Spans        | Yes         | Uses span timestamps. Useful for marking specific span occurrences.                        |
 | Events Stats | No          | Returns time-series data, which is less natural for annotation markers.                    |
 | Spans Stats  | No          | Returns time-series data, which is less natural for annotation markers.                    |

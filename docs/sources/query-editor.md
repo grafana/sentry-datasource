@@ -79,7 +79,9 @@ For more information about Sentry issues, refer to the [Sentry Issues documentat
 
 ### Events
 
-Use the Events query type to retrieve a list of Sentry events. Results are filtered based on the dashboard time range.
+Use the Events query type to retrieve a list of Sentry error events. Results are filtered based on the dashboard time range.
+
+Events queries don't return transaction events. To query transactions, use the [Spans](#spans) query type.
 
 | Field              | Description                                                                                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,7 +95,6 @@ Use the Events query type to retrieve a list of Sentry events. Results are filte
 
 - `event.type:error` -- Show only error events.
 - `event.type:error level:fatal` -- Show fatal error events.
-- `event.type:transaction transaction.duration:>5000` -- Show transactions slower than 5 seconds.
 - `release:1.2.0` -- Show events from a specific release.
 - `tags[browser]:Chrome` -- Show events from Chrome browsers.
 
@@ -115,10 +116,11 @@ Use the Spans query type to retrieve span data from Sentry. This query type uses
 
 - `span.op:db` -- Show database spans.
 - `span.op:http.client span.description:*api*` -- Show HTTP client spans with "api" in the description.
+- `is_transaction:true span.duration:>5000` -- Show transactions slower than 5 seconds.
 
 ### Events Stats
 
-Use the Events Stats query type to retrieve time-series data for Sentry events, suitable for graphing trends over time. Results are filtered based on the dashboard time range.
+Use the Events Stats query type to retrieve time-series data for Sentry error events, suitable for graphing trends over time. Results are filtered based on the dashboard time range. For transactions, use [Spans Stats](#spans-stats).
 
 | Field       | Description                                                                                                      |
 | ----------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +134,6 @@ Use the Events Stats query type to retrieve time-series data for Sentry events, 
 
 - **Error trend monitoring:** Set **Y-axis** to `count()` and **Query** to `event.type:error` to graph error volume over time.
 - **Error rate by release:** Set **Y-axis** to `count()`, **Query** to `event.type:error`, and **Group** to `release` to compare error rates across releases.
-- **Transaction performance:** Set **Y-axis** to `p95(transaction.duration)` to track the 95th percentile response time.
 
 ### Spans Stats
 
@@ -150,6 +151,7 @@ Use the Spans Stats query type to retrieve time-series data for Sentry spans. Th
 
 - **Database performance:** Set **Y-axis** to `p95(span.duration)` and **Query** to `span.op:db` to track database query performance.
 - **Slow HTTP calls by endpoint:** Set **Y-axis** to `avg(span.duration)`, **Query** to `span.op:http.client`, and **Group** to `span.description` to identify slow external calls.
+- **Transaction performance:** Set **Y-axis** to `p95(span.duration)` and **Query** to `is_transaction:true` to track the 95th percentile response time.
 
 ### Metrics
 

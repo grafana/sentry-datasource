@@ -45,7 +45,7 @@ The Sentry data source supports the following query types. For detailed field de
 | Query type   | Description                                                                                   |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | Issues       | Query Sentry issues with filtering, sorting, and pagination.                                  |
-| Events       | Query individual error and transaction events with custom fields.                             |
+| Events       | Query individual error events with custom fields.                                             |
 | Spans        | Query span data for distributed tracing analysis.                                             |
 | Events Stats | Query time-series event data for trend analysis and visualization.                            |
 | Spans Stats  | Query time-series span data for performance trend analysis.                                   |

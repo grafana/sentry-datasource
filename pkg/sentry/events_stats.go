@@ -29,6 +29,7 @@ func (gei *GetEventsStatsInput) ToQuery() string {
 		gei.Limit = 10
 	}
 	params := url.Values{}
+	params.Set("dataset", "errors")
 	params.Set("query", gei.Query)
 	params.Set("start", gei.From.Format("2006-01-02T15:04:05Z07:00"))
 	params.Set("end", gei.To.Format("2006-01-02T15:04:05Z07:00"))
