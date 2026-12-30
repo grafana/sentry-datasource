@@ -42,7 +42,7 @@
   "devDependencies": {
     "@babel/core": "7.29.6",
     "@grafana/e2e-selectors": "13.1.9",
-    "@grafana/eslint-config": "9.0.0",
+    "@grafana/eslint-config": "10.0.3",
     "@grafana/plugin-e2e": "3.12.0",
     "@grafana/sign-plugin": "^3.2.2",
     "@grafana/tsconfig": "2.1.0",
